@@ -1,16 +1,9 @@
 
 use std::env;
-use tapo::{ApiClient, ApiError};
+use tapo::ApiClient;
 
 #[tokio::main]
-async fn main() {
-    if let Err(e) = run().await {
-        eprintln!("ERROR: {}", e);
-        std::process::exit(1);
-    }
-}
-
-async fn run() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = env::args().collect();
 
     if args.len() != 2 {
@@ -18,12 +11,12 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         std::process::exit(2);
     }
 
-    let user = env::var("TAPO_USERNAME")?;
+    let username = env::var("TAPO_USERNAME")?;
     let password = env::var("TAPO_PASSWORD")?;
-    let ip = env::var("TAPO_ADDRESS")?;
+    let address = env::var("TAPO_ADDRESS")?;
 
-    let device = ApiClient::new(&user, &password)
-        .p110(&ip)
+    let device = ApiClient::new(username, password)
+        .p110(address)
         .await?;
 
     match args[1].as_str() {
@@ -40,7 +33,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
             println!("{:#?}", info);
         }
         _ => {
-            eprintln!("Unknown command");
+            eprintln!("Commande inconnue");
             std::process::exit(2);
         }
     }
