@@ -12,25 +12,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install ARMv6 cross compiler
+      - name: Build ARMv6 binary
         run: |
-          sudo apt-get update
-          sudo apt-get install -y gcc-arm-linux-musleabihf
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: arm-unknown-linux-musleabihf
-
-      - name: Configure linker
-        run: |
-          mkdir -p .cargo
-          echo '[target.arm-unknown-linux-musleabihf]' > .cargo/config.toml
-          echo 'linker = "arm-linux-musleabihf-gcc"' >> .cargo/config.toml
-
-      - name: Build
-        run: |
-          cargo build --release --target arm-unknown-linux-musleabihf
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/home/rust/src" \
+            -w /home/rust/src \
+            ghcr.io/rust-cross/rust-musl-cross:arm-musleabihf \
+            cargo build --release
 
       - name: Upload executable
         uses: actions/upload-artifact@v4
