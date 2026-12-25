@@ -15,8 +15,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let password = env::var("TAPO_PASSWORD")?;
     let address = env::var("TAPO_ADDRESS")?;
 
-    let device = ApiClient::new(username, password)
-        .p110(address)
+    let device = ApiClient::new(&username, &password)
+        .p110(&address)
         .await?;
 
     match args[1].as_str() {
